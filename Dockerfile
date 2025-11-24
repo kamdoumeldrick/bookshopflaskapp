@@ -1,25 +1,32 @@
-# Use official Python base image
-FROM python:3.11-slim
+# Use a generic Linux base image (Ubuntu)
+FROM ubuntu:22.04
 
-# Install git so we can clone the repository
-RUN apt-get update && apt-get install -y --no-install-recommends git \
-    && rm -rf /var/lib/apt/lists/*
+# Avoid interactive prompts during package install
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Update packages and install Python, pip, and git
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        python3 \
+        python3-pip \
+        git && \
+    rm -rf /var/lib/apt/lists/*
 
 # Set working directory
 WORKDIR /app
 
-# Clone the Flask application from GitHub
+# Clone the Flask app from GitHub
 RUN git clone https://github.com/achbrandon/bookshopflaskapp.git .
 
-# Install dependencies
+# Install Python dependencies
 RUN pip3 install --no-cache-dir -r requirements.txt
 
-# Expose port 5000 for Flask
-EXPOSE 5000
-
-# Set environment variable so Flask knows what to run
+# Set Flask app entry point (adjust if your main file is different)
 ENV FLASK_APP=app.py
 
-# Start Flask server
+# Expose port 5000
+EXPOSE 5000
+
+# Run the Flask app
 CMD ["flask", "run", "--host=0.0.0.0", "--port=5000"]
 
